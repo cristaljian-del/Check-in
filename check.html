@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Reporte por WhatsApp</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body { font-family: Arial; padding: 20px; }
+input, textarea, button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  font-size: 16px;
+}
+button {
+  background: #25D366;
+  color: white;
+  border: none;
+  border-radius: 5px;
+}
+</style>
+</head>
+
+<body>
+
+<h3>Reporte de ubicación</h3>
+
+<input id="empleado" placeholder="Nombre del empleado">
+
+<textarea id="comentario" placeholder="Comentario"></textarea>
+
+<button onclick="enviar()">Enviar por WhatsApp</button>
+
+<script>
+function enviar() {
+
+  const empleado = document.getElementById("empleado").value.trim();
+  const comentario = document.getElementById("comentario").value.trim();
+
+  if (!empleado || !comentario) {
+    alert("Completa todos los campos");
+    return;
+  }
+
+  if (!navigator.geolocation) {
+    alert("GPS no disponible");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(pos => {
+
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+    const fecha = new Date();
+
+    const mensaje =
+`👤 Empleado: ${empleado}
+
+📍 Ubicación:
+https://maps.google.com/?q=${lat},${lon}
+
+📅 Fecha: ${fecha.toLocaleDateString()}
+🕒 Hora: ${fecha.toLocaleTimeString()}
+📝 Comentario: ${comentario}`;
+
+    const url = "https://wa.me/?text=" + encodeURIComponent(mensaje);
+    window.open(url, "_blank");
+
+  }, () => {
+    alert("No se pudo obtener la ubicación");
+  });
+}
+</script>
+
+</body>
+</html>
